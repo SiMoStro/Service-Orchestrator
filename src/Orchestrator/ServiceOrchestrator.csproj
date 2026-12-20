@@ -1,0 +1,19 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\HumbleLogger\HumbleLogger.csproj" />
+    <ProjectReference Include="..\PluginApi\PluginApi.csproj" />
+    <ProjectReference Include="..\RestEndPoint\RestEndPoint.csproj" />
+  </ItemGroup>
+
+  <Target Name="PostBuild" AfterTargets="PostBuildEvent">
+    <Exec Command="if not exist $(ProjectDir)..\..\output\bin\ mkdir $(ProjectDir)..\..\output\bin\&#xD;&#xA;copy $(TargetPath) $(ProjectDir)..\..\output\bin\" />
+  </Target>
+
+</Project>

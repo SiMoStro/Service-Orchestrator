@@ -1,0 +1,9 @@
+<Solution>
+  <Project Path="../src/HumbleLogger/HumbleLogger.csproj" Id="5c15bb2e-b653-461b-bdfc-88b1dc00b2e1" />
+  <Project Path="../src/NpcFileManagerPlugin/NpcFileManagerPlugin.csproj" Id="5c6d5160-52df-4381-862a-36470c21dd89" />
+  <Project Path="../src/Orchestrator/ServiceOrchestrator.csproj" />
+  <Project Path="../src/PluginApi/PluginApi.csproj" Id="79d6c2f4-e554-45d5-92d5-4494972b07f1" />
+  <Project Path="../src/RestEndPoint/RestEndPoint.csproj" />
+  <Project Path="../src/ServiceManager/ServiceManager.csproj" />
+  <Project Path="../src/SvcOktTester/SvcOktTester.csproj" />
+</Solution>
