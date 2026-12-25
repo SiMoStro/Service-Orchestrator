@@ -1,5 +1,5 @@
-﻿using Service.Rest;
-using Service.Descriptors;
+﻿using PluginApi.Rest;
+using PluginApi.Descriptors;
 
 namespace Service.RestEndPoint
 {

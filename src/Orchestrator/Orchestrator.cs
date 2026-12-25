@@ -1,9 +1,9 @@
-﻿using Service;
-using Service.Api;
+﻿using PluginApi.Logging;
+using PluginApi.Network;
+using PluginApi.Rest;
+using Service;
 using Service.Http;
-using Service.HttpServer;
 using Service.Logger;
-using Service.Rest;
 
 namespace ServiceOrchestrator
 {
@@ -12,9 +12,9 @@ namespace ServiceOrchestrator
     /// </summary>
     public class Orchestrator
     {
-        private string _pluginsPath;
+        private string? _pluginsPath;
 
-        List<PluginServiceContext> _loadedContexts;
+        private List<PluginServiceContext>? _loadedContexts;
 
         private IHttpServer _httpServer;
 

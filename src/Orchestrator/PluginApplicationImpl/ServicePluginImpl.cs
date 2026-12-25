@@ -1,7 +1,7 @@
-﻿using Service.Api;
+﻿using PluginApi;
+using PluginApi.Logging;
+using PluginApi.Rest;
 using Service.Logger;
-using Service.Rest;
-using ServicePlugin;
 
 namespace Service.PluginImpl
 {

@@ -1,4 +1,4 @@
-﻿namespace ServicePlugin
+﻿namespace PluginApi
 {
     /// <summary>
     /// Interface representing the environment, providing access to application-specific settings and configurations.

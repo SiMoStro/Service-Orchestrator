@@ -1,5 +1,5 @@
-﻿using Service.Descriptors;
-using Service.Rest;
+﻿using PluginApi.Descriptors;
+using PluginApi.Rest;
 using System.Text.Json;
 
 namespace NpcFileManagerPlugin
@@ -19,7 +19,7 @@ namespace NpcFileManagerPlugin
             else
             {
 
-                ActivityOfTheDay aotd = Utilities.GetActivityOfTheDay(DateTime.Now);
+                ActivityOfTheDay? aotd = Utilities.GetActivityOfTheDay(DateTime.Now);
                 if (aotd == null)
                 {
                     body.Values.Add("message", $"Activity of the day not found for day [{DateTime.Now.ToString("dd/mm/YYYY")}]");
@@ -28,9 +28,12 @@ namespace NpcFileManagerPlugin
                 else
                 {
                     body.Values.Add("message", $"Activity of the day found for day [{DateTime.Now.ToString("dd/mm/YYYY")}]");
-                    foreach (DownloadedItem item in aotd.Items)
+                    if (aotd.Items != null)
                     {
-                        body.Values.Add($"item_{item.Guid}", JsonSerializer.Serialize(item));
+                        foreach (DownloadedItem item in aotd.Items)
+                        {
+                            body.Values.Add($"item_{item.Guid}", JsonSerializer.Serialize(item));
+                        }
                     }
                     reply.SetOk();
                 }

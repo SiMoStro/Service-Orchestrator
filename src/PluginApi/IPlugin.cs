@@ -1,4 +1,4 @@
-﻿namespace Service.Api
+﻿namespace PluginApi
 {
     /// <summary>
     /// Represents a plugin that can be used with the Service Orchestrator.

@@ -2,7 +2,7 @@
 using System.IO;
 using System.Threading;
 using System.Collections.Generic;
-using Service.Api;
+using PluginApi.Logging;
 
 namespace Service.Logger
 {
@@ -10,13 +10,13 @@ namespace Service.Logger
     {
         #region private [objects]
 
-        private FileStream _fStream;
-        private TextWriter _txtWriter;
+        private FileStream? _fStream;
+        private TextWriter? _txtWriter;
         private List<string> _traces = new List<string>();
         private List<string> _tracesToFlush = new List<string>();
         private static readonly List<ILogger> loggers = new List<ILogger>();
         private readonly List<ILogger> _loggers = loggers;
-        private Thread _workerThread;
+        private Thread? _workerThread;
         private readonly ManualResetEvent _writeController = new ManualResetEvent(false);
         private bool _acceptTraces = false;
         private int _sizeInChars = 0;
@@ -27,9 +27,9 @@ namespace Service.Logger
 
         public string Name { get; internal set; }
 
-        public string Path { get; set; }
+        public string? Path { get; set; }
 
-        public string Filename { get; set; }
+        public string? Filename { get; set; }
 
         public int FlushSize { get; set; }
 
@@ -60,7 +60,7 @@ namespace Service.Logger
 
         public void Start()
         {
-            string filename = Filename;
+            string? filename = Filename;
 
             if (string.IsNullOrWhiteSpace(Filename))
             {   // If no filename was given generate one based on the current date and time
@@ -80,7 +80,7 @@ namespace Service.Logger
 
             try
             {
-                FileInfo fi = new FileInfo(System.IO.Path.Combine(Path, filename));
+                FileInfo fi = new FileInfo(System.IO.Path.Combine(Path, filename ?? ""));
                 _fStream = new FileStream(fi.FullName, FileMode.OpenOrCreate, FileAccess.Write, FileShare.Read);
                 _txtWriter = new StreamWriter(_fStream);
                 _acceptTraces = true;
@@ -107,7 +107,7 @@ namespace Service.Logger
             _writeController.Set();
             if (synchronously)
             {
-                _workerThread.Join();
+                _workerThread?.Join();
             }
         }
 
@@ -126,7 +126,7 @@ namespace Service.Logger
 
                 foreach (string trace in _tracesToFlush)
                 {
-                    _txtWriter.WriteLine(trace);
+                    _txtWriter?.WriteLine(trace);
                     try
                     {
                         LoggerFactory.Instance.NotifyTrace(this, trace);
@@ -136,7 +136,7 @@ namespace Service.Logger
                         LoggerFactory.Instance.NotifyError($"Writer [{Name}] encountered an error while processing trace: {trace}", e);
                     }
                 }
-                _txtWriter.Flush();
+                _txtWriter?.Flush();
                 _tracesToFlush.Clear();
             }
 

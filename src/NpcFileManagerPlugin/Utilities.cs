@@ -4,7 +4,7 @@ namespace NpcFileManagerPlugin
 {
     internal class Utilities
     {
-        public static ActivityOfTheDay GetActivityOfTheDay(DateTime day)
+        public static ActivityOfTheDay? GetActivityOfTheDay(DateTime day)
         {
             if (NpcFileManagerPlugin.Application == null)
             {
@@ -25,7 +25,7 @@ namespace NpcFileManagerPlugin
             try
             {
                 string content = File.ReadAllText(filename);
-                ActivityOfTheDay activity = JsonSerializer.Deserialize<ActivityOfTheDay>(content);
+                ActivityOfTheDay? activity = JsonSerializer.Deserialize<ActivityOfTheDay>(content);
                 return activity;
             }
             catch (Exception e)

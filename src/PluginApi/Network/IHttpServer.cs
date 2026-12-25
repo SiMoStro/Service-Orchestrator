@@ -1,6 +1,6 @@
-﻿using Service.Rest;
+﻿using PluginApi.Rest;
 
-namespace Service.HttpServer
+namespace PluginApi.Network
 {
     /// <summary>
     /// Represents an HTTP server that listens for and processes HTTP requests.

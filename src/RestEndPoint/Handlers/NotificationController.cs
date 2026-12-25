@@ -1,6 +1,5 @@
-﻿using Service.Api;
-using Service.Descriptors;
-using Service.Rest;
+﻿using PluginApi.Descriptors;
+using PluginApi.Rest;
 using System.Text.Json;
 
 namespace Service.RestEndPoint
@@ -13,7 +12,7 @@ namespace Service.RestEndPoint
 
         public HttpResponse Handler(HttpRequest request)
         {
-            SendNotificationRequest data = JsonSerializer.Deserialize<SendNotificationRequest>(request.Body);
+            SendNotificationRequest? data = JsonSerializer.Deserialize<SendNotificationRequest>(request.Body);
 
             return new HttpResponse
             {

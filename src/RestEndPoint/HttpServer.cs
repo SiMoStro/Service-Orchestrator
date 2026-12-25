@@ -1,9 +1,9 @@
 ﻿using System.Net;
 using System.Net.Sockets;
-using Service.Api;
-using Service.HttpServer;
+using PluginApi.Logging;
+using PluginApi.Network;
+using PluginApi.Rest;
 using Service.Logger;
-using Service.Rest;
 using Service.RestEndPoint;
 
 namespace Service.Http
@@ -43,7 +43,7 @@ namespace Service.Http
         /// <param name="port">The TCP port number on which the server will listen for incoming HTTP connections. Must be a valid port
         /// number between 0 and 65535.</param>
         /// <param name="router">The router instance responsible for dispatching HTTP requests to the appropriate handlers. Cannot be null.</param>
-        public HttpServer(string ip, int port, RequestRouter router)
+        public HttpServer(string ip, int port)
         {
             _logger = LoggerFactory.Instance.CreateLogger("httpsrv");
             _logger.Key("Constructor").T("IP", ip).T("Port", port).Flush();
@@ -55,7 +55,7 @@ namespace Service.Http
                 IPAddress ipAddress = IPAddress.Parse(ip);
                 _port = port;
                 _listener = new TcpListener(ipAddress, port);
-                _router = router ?? throw new ArgumentNullException("API router must be a valid instance.");
+                _router = new RequestRouter();
                 _mainLoop = new Thread(MainLoop) { IsBackground = true };
             }
             catch (Exception e)
@@ -76,6 +76,7 @@ namespace Service.Http
                 return;
             }
 
+            _router?.Register("GET", "/api/srv_info", new HttpStatsHandler(ServerStats));
             _mainLoop.Start();
         }
 

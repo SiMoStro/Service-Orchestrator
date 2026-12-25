@@ -1,4 +1,4 @@
-﻿using Service.Api;
+﻿using PluginApi.Logging;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -20,12 +20,12 @@ namespace Service.Logger
         /// <summary>
         /// The log file base path
         /// </summary>
-        string Path { get; set; }
+        string? Path { get; set; }
 
         /// <summary>
         /// Gets or sets the name of the file associated with this instance.
         /// </summary>
-        string Filename { get; set; }
+        string? Filename { get; set; }
 
         /// <summary>
         /// Gets or sets the maximum number of bytes to buffer before triggering a flush operation.

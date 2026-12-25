@@ -1,6 +1,6 @@
-﻿using Service.Descriptors;
+﻿using PluginApi.Descriptors;
 
-namespace Service.Rest
+namespace PluginApi.Rest
 {
     /// <summary>
     /// REST endpoint handler

@@ -1,5 +1,6 @@
 ﻿using System.Text;
-using Service.Api;
+using PluginApi.Logging;
+using Service.Utils;
 
 namespace Service.Logger
 {
@@ -8,35 +9,35 @@ namespace Service.Logger
         #region [private]
 
         private string? _key;
-        private List<Tuple<string, string>>? _tokens;
+        private List<Tuple<string, string>> _tokens;
         private LogLevel _traceLevel;
-        private StringBuilder? _builder;
-        private StringBuilder? _trace;
+        private StringBuilder _builder;
+        private StringBuilder _trace;
 
         #endregion
 
         public LoggerImpl(string name)
         {
+            Name = name;
             LogLevel = LogLevel.Low;
             _tokens = new List<Tuple<string, string>>();
-            Name = name;
             _builder = new StringBuilder();
             _trace = new StringBuilder();
         }
 
         #region ILogger interface
 
-        public event EventHandler<string> NewTrace;
+        public event EventHandler<string>? NewTrace;
 
         public LogLevel LogLevel { get; set; }
 
-        public IWriter Writer { get; set; }
+        public IWriter? Writer { get; set; }
 
         public string Name { get; private set; }
 
-        public Action Pre { get; set; }
+        public Action? Pre { get; set; }
 
-        public Action Post { get; set; }
+        public Action? Post { get; set; }
 
         public ILogger High()
         {
@@ -80,22 +81,22 @@ namespace Service.Logger
         public void LogException(Exception exc)
         {
             Pre?.Invoke();
-            Exception e = exc;
+            Exception? e = exc;
             int lvl = 0;
             while (e != null)
             {
-                _trace.Append($"Exception lvl #{lvl}: {e.Message} StackTrace: {e.StackTrace.Replace("\n", ";").Replace("\r", "")}");
+                _trace.Append($"Exception lvl #{lvl}: {e.Message} StackTrace: {e.StackTrace.Flatten()}");
                 e = e.InnerException;
                 lvl++;
             }
             Post?.Invoke();
 
             _builder.Append(DateTime.Now.ToString("HH:MM:ss.ffffff"))
-                        .Append("-")
+                        .Append('-')
                         .Append(_trace.Length.ToString("00000"))
-                        .Append("-")
+                        .Append('-')
                         .Append(_trace);
-            NewTrace?.Invoke(this, _builder.ToString());
+            NewTrace?.Invoke(this, _builder.ToString() ?? "");
 
             Reset();
         }
@@ -103,11 +104,11 @@ namespace Service.Logger
         public void TraceFlat(string trace)
         {
             _builder.Append(DateTime.Now.ToString("HH:MM:ss.ffffff"))
-                        .Append("-")
+                        .Append('-')
                         .Append(trace.Length.ToString("00000"))
-                        .Append("-")
+                        .Append('-')
                         .Append(trace);
-            NewTrace?.Invoke(this, _builder.ToString());
+            NewTrace?.Invoke(this, _builder.ToString() ?? "");
         }
 
         public void Flush()
@@ -131,7 +132,7 @@ namespace Service.Logger
                 {
                     if (_trace.Length > 0)
                     {
-                        _trace.Append(" ");
+                        _trace.Append(' ');
                     }
                     _trace.Append($"{t.Item1} {{{t.Item2}}}");
                 }
@@ -141,7 +142,7 @@ namespace Service.Logger
             {
                 if (_trace.Length > 0)
                 {
-                    _trace.Append(" ");
+                    _trace.Append(' ');
                 }
                 _trace.Append($"src {{{Name}}}");
             }
@@ -149,12 +150,12 @@ namespace Service.Logger
             Post?.Invoke();
 
             _builder.Append(DateTime.Now.ToString("dd-MM-yyy_HH:mm:ss.ffffff"))
-                        .Append("-")
+                        .Append('-')
                         .Append(_trace.Length.ToString("00000"))
-                        .Append("-")
+                        .Append('-')
                         .Append(_trace);
 
-            NewTrace?.Invoke(this, _builder.ToString());
+            NewTrace?.Invoke(this, _builder.ToString() ?? "");
             Reset();
         }
 
@@ -162,10 +163,10 @@ namespace Service.Logger
 
         private void Reset()
         {
-            _builder?.Clear();
-            _trace?.Clear();
+            _builder.Clear();
+            _trace.Clear();
             _key = null;
-            _tokens?.Clear();
+            _tokens.Clear();
             _traceLevel = LogLevel;
         }
 

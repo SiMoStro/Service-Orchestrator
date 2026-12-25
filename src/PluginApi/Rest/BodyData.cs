@@ -2,7 +2,7 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
-namespace Service.Rest
+namespace PluginApi.Rest
 {
     public class BodyData
     {
@@ -54,14 +54,14 @@ namespace Service.Rest
         /// </summary>
         /// <param name="json">The JSON string to deserialize.</param>
         /// <returns>The deserialized <see cref="BodyData"/> object, or null if deserialization fails.</returns>
-        public static BodyData FromString(string json)
+        public static BodyData? FromString(string json)
         {
             BodyData? retVal;
             try
             {
                 retVal = JsonSerializer.Deserialize<BodyData>(json);
             }
-            catch (Exception e)
+            catch
             {
                 retVal = null;
             }

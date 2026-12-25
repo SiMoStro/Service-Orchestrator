@@ -1,4 +1,4 @@
-﻿using Service.Api;
+﻿using PluginApi;
 using Service.PluginImpl;
 using System;
 using System.Reflection;

@@ -1,4 +1,4 @@
-﻿namespace Service.Rest
+﻿namespace PluginApi.Rest
 {
     /// <summary>
     /// Interface to the REST API
@@ -8,7 +8,7 @@
         /// <summary>
         /// Gets or sets the magic header.
         /// </summary>
-        string MagicHeader { get; set; }
+        string? MagicHeader { get; set; }
 
         /// <summary>
         /// Registers a request handler for the specified HTTP method and request path.

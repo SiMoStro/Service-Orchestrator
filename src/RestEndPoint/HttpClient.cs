@@ -1,5 +1,5 @@
-﻿using Service.Api;
-using Service.Descriptors;
+﻿using PluginApi.Descriptors;
+using PluginApi.Logging;
 using Service.Http;
 using Service.Logger;
 using System.Globalization;
@@ -23,7 +23,7 @@ namespace Service.RestEndPoint
 
         private string? _endPoint;
 
-        private Thread _thread;
+        private Thread? _thread;
 
         #endregion
 
@@ -71,15 +71,22 @@ namespace Service.RestEndPoint
 
         public async void Start()
         {
-            _thread.Start();
+            _thread?.Start();
         }
 
         private void MainLoop()
         {
-            _logger.T("Client start", _client?.Client.RemoteEndPoint?.ToString() ?? "<unknown>").Flush();
+            _logger?.T("Client start", _client?.Client.RemoteEndPoint?.ToString() ?? "<unknown>").Flush();
 
             NetworkStream? stream = _client?.GetStream();
-            stream?.ReadTimeout = 5000; // Set a read timeout of 5 seconds
+            if (stream == null)
+            {
+                _logger?.Key("ERROR: Null stream").Flush();
+                Teardown();
+                return;
+            }
+
+            stream.ReadTimeout = 5000; // Set a read timeout of 5 seconds
             StreamReader reader = new StreamReader(stream, Encoding.ASCII);
             StreamWriter writer = new StreamWriter(stream, Encoding.ASCII) { AutoFlush = true };
 
@@ -89,35 +96,35 @@ namespace Service.RestEndPoint
 
             if (request == null)
             {
-                _logger.Key("ERROR: Null request").Flush();
+                _logger?.Key("ERROR: Null request").Flush();
                 Teardown();
                 return;
             }
 
             if (request.Error)
             {
-                _logger.Key("ERROR: Request parsing error").Flush();
+                _logger?.Key("ERROR: Request parsing error").Flush();
                 Teardown();
                 return;
             }
 
-            request.EndPoint = _endPoint;
+            request.EndPoint = _endPoint ?? string.Empty;
             request.ClientId = ClientId;
-            _logger.Key("Data received").T("Request", request.Stats()).Flush();
-            _logger.Key("Data received").T("Headers", request.PrintHeaders()).Flush();
-            HttpResponse response = _router.Dispatch(request);
+            _logger?.Key("Data received").T("Request", request.Stats()).Flush();
+            _logger?.Key("Data received").T("Headers", request.PrintHeaders()).Flush();
+            HttpResponse? response = _router?.Dispatch(request);
 
             try
             {
-                writer.Write(response.ToString());
+                writer.Write(response?.ToString() ?? string.Empty);
                 writer.Flush();
             }
             catch (Exception e)
             {
-                _logger.LogException(e);
+                _logger?.LogException(e);
             }
 
-            _logger.T("Client disconnected", "~~~ bye ~~~").Flush();
+            _logger?.T("Client disconnected", "~~~ bye ~~~").Flush();
             Timer t = new Timer((state) =>
             {
                 Teardown();
@@ -134,7 +141,7 @@ namespace Service.RestEndPoint
             StatsCollector = null;
         }
 
-        private HttpRequest ReadRequest(StreamReader reader)
+        private HttpRequest? ReadRequest(StreamReader reader)
         {
             char[] readBuffer = new char[8192];
             HttpRequest request = new HttpRequest();
@@ -195,20 +202,20 @@ namespace Service.RestEndPoint
             }
 
             // (2) Read the Body missing part, if needed
-            _logger.T("Content len", request.ContentLength).T("Body len", request.Body?.Length ?? 0).Flush();
+            _logger?.T("Content len", request.ContentLength).T("Body len", request.Body?.Length ?? 0).Flush();
             int cycle = 0;
-            while (request.ContentLength > 0 && request.Body.Length < request.ContentLength)
+            while (request.ContentLength > 0 && request != null && request.Body?.Length < request.ContentLength)
             {
                 try
                 {
-                    _logger.T("Completing Body - cycle", cycle++).Flush();
+                    _logger?.T("Completing Body - cycle", cycle++).Flush();
                     char[] buffer = new char[request.ContentLength];
                     int got = 0;
                     var readTask = reader.ReadAsync(buffer, 0, buffer.Length);
                     if (!readTask.Wait(TimeSpan.FromSeconds(30)))
                     {
                         request.Error = true;
-                        _logger.T("Error", "Body read timeout.").Flush();
+                        _logger?.T("Error", "Body read timeout.").Flush();
                         return request;
                     }
                     got = readTask.Result;
@@ -217,15 +224,15 @@ namespace Service.RestEndPoint
                     {   // Client disconnected. Break loop and close resources.
                         request.Error = true;
                         request.Body = "";
-                        _logger.T("Error", "Zero bytes read by body.").Flush();
+                        _logger?.T("Error", "Zero bytes read by body.").Flush();
                         return request;
                     }
                     request.Body += new string(buffer, 0, got);
-                    _logger.T("Got", got).T("Body size", request.Body?.Length ?? 0).Flush();
+                    _logger?.T("Got", got).T("Body size", request.Body?.Length ?? 0).Flush();
                 }
                 catch (Exception e)
                 {
-                    _logger.LogException(e);
+                    _logger?.LogException(e);
                 }
             }
 

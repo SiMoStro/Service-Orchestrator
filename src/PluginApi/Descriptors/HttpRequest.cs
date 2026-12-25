@@ -1,7 +1,4 @@
-﻿using System.Collections.Generic;
-using System.Linq;
-
-namespace Service.Descriptors
+﻿namespace PluginApi.Descriptors
 {
     /// <summary>
     /// HTTP Request descriptor class that encapsulates the details of an incoming HTTP request, including the method, path, headers, body, and content length. This class is used to represent the request data in a structured format that can be easily processed by request handlers registered with the REST API endpoint.
@@ -47,9 +44,9 @@ namespace Service.Descriptors
         /// <summary>
         /// The endpoint of the request, which is the full URL or URI that the client is trying to access. This property is set internally by the HTTP server when parsing incoming requests and can be used by request handlers to determine the specific resource being requested.
         /// </summary>
-        public string EndPoint { get; set; }
+        public string? EndPoint { get; set; }
 
-        public string ClientId { get; set; }
+        public string? ClientId { get; set; }
         
         public bool ContainsEmptyLine { get; set; }
 

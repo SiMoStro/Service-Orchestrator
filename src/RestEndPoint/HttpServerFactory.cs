@@ -1,4 +1,4 @@
-﻿using Service.HttpServer;
+﻿using PluginApi.Network;
 using Service.RestEndPoint;
 
 namespace Service.Http
@@ -31,8 +31,7 @@ namespace Service.Http
         /// <returns>The HTTP Server</returns>
         public IHttpServer CreateHttpServer(string ip, int port)
         {
-            var router = new RequestRouter();
-            return new HttpServer(ip, port, router);
+            return new HttpServer(ip, port);
         }
     }
 }

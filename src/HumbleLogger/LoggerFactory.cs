@@ -1,4 +1,4 @@
-﻿using Service.Api;
+﻿using PluginApi.Logging;
 using System;
 
 namespace Service.Logger

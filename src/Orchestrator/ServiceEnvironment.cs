@@ -1,7 +1,7 @@
-﻿using Service.Api;
+﻿using PluginApi;
+using PluginApi.Logging;
 using Service.Logger;
 using ServiceOrchestrator;
-using ServicePlugin;
 using System;
 using System.IO;
 using System.Security.Cryptography.X509Certificates;

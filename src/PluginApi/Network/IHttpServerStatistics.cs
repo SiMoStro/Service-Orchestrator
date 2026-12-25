@@ -2,7 +2,7 @@
 using System.Collections.Generic;
 using System.Text;
 
-namespace Service.HttpServer
+namespace PluginApi.Network
 {
     /// <summary>
     /// Interface to the HTTP Server statistics.<br />
@@ -19,5 +19,7 @@ namespace Service.HttpServer
         uint TimeoutReadErrorCount { get; }
 
         uint ClientExceptionCount { get; }
+
+        string SerializeToJson();
     }
 }

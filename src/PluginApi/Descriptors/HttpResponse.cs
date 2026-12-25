@@ -1,10 +1,10 @@
 ﻿using System.Text.Json;
-using Service.Rest;
 using System;
 using System.Diagnostics;
 using System.Text;
+using PluginApi.Rest;
 
-namespace Service.Descriptors
+namespace PluginApi.Descriptors
 {
     /// <summary>
     /// HTTP Response descriptor class
@@ -28,7 +28,7 @@ namespace Service.Descriptors
         /// <summary>
         /// Reply message
         /// </summary>
-        public string Message { get; set; } = null;
+        public string? Message { get; set; }
 
         static HttpResponse()
         {

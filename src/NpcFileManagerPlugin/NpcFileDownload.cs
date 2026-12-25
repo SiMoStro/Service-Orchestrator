@@ -1,5 +1,5 @@
-﻿using Service.Descriptors;
-using Service.Rest;
+﻿using PluginApi.Descriptors;
+using PluginApi.Rest;
 using System;
 using System.IO;
 using System.Linq;
@@ -14,7 +14,7 @@ namespace NpcFileManagerPlugin
             HttpResponse reply = new HttpResponse();
             BodyData body = new BodyData();
 
-            BodyData reqBody = JsonSerializer.Deserialize<BodyData>(request.Body);
+            BodyData? reqBody = JsonSerializer.Deserialize<BodyData>(request.Body);
             if (reqBody == null)
             {
                 body.Values.Add("message", $"Request is malformed");
@@ -22,7 +22,7 @@ namespace NpcFileManagerPlugin
                 return Pack(reply, body);
             }
 
-            ActivityOfTheDay aotd = Utilities.GetActivityOfTheDay(DateTime.Now);
+            ActivityOfTheDay? aotd = Utilities.GetActivityOfTheDay(DateTime.Now);
             if (aotd == null)
             {
                 body.Values.Add("message", $"Activity of the day not found for day [{DateTime.Now.Day}]");
@@ -30,7 +30,7 @@ namespace NpcFileManagerPlugin
                 return Pack(reply, body);
             }
 
-            reqBody.Values.TryGetValue("guid", out string guidValue);
+            reqBody.Values.TryGetValue("guid", out string? guidValue);
             if (guidValue == null)
             {
                 body.Values.Add("message", $"Missing GUID in request");
@@ -38,7 +38,7 @@ namespace NpcFileManagerPlugin
                 return Pack(reply, body);
             }
             
-            DownloadedItem item = aotd.Items.FirstOrDefault(i => i.Guid == guidValue);
+            DownloadedItem? item = aotd.Items?.FirstOrDefault(i => i.Guid == guidValue);
             if (item == null)
             {
                 body.Values.Add("message", $"Item with GUID [{guidValue}] not found in activity of the day");
@@ -70,7 +70,7 @@ namespace NpcFileManagerPlugin
             }
             
             body.Values.Add("url", NpcFileManagerPlugin.Application.Environment.UrlAddress + "/tmp/download.pdf");
-            body.Values.Add("preview", item.FullImageUrl);
+            body.Values.Add("preview", item.FullImageUrl ?? string.Empty);
             reply.SetOk();
             return Pack(reply, body);
         }

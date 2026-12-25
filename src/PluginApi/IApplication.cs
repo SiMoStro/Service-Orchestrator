@@ -1,8 +1,7 @@
-﻿using Service.Rest;
-using Service.Api;
-using ServicePlugin;
+﻿using PluginApi.Rest;
+using PluginApi.Logging;
 
-namespace Service
+namespace PluginApi
 {
     /// <summary>
     /// Interface representing the application, providing access to logging and REST API functionalities to the plugin.

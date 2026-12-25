@@ -9,6 +9,6 @@ namespace Service.Logger
     /// </summary>
     internal interface IInternalLogger
     {
-        IWriter Writer { get; set; }
+        IWriter? Writer { get; set; }
     }
 }

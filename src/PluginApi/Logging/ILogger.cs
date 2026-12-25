@@ -1,4 +1,4 @@
-﻿namespace Service.Api
+﻿namespace PluginApi.Logging
 {
     /// <summary>
     /// Interface to a logger instance.
@@ -31,14 +31,14 @@
         /// <remarks>Assign a delegate to perform any necessary pre-processing or setup. The string
         /// parameter typically represents context or data relevant to the pre-operation step. If not set, no
         /// pre-operation action is performed.</remarks>
-        Action Pre { get; set; }
+        Action? Pre { get; set; }
 
         /// <summary>
         /// Gets or sets the action to invoke right before a trace is being flushed.
         /// </summary>
         /// <remarks>Assign a delegate to handle message posting logic. The action receives the message
         /// content as a string parameter.</remarks>
-        Action Post { get; set; }
+        Action? Post { get; set; }
 
         /// <summary>
         /// Low level log. This is the default log level.

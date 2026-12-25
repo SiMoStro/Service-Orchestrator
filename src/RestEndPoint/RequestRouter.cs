@@ -1,8 +1,8 @@
 ﻿using Service;
-using Service.Rest;
-using Service.Api;
 using Service.Logger;
-using Service.Descriptors;
+using PluginApi.Rest;
+using PluginApi.Logging;
+using PluginApi.Descriptors;
 
 namespace Service.RestEndPoint
 {
@@ -13,16 +13,20 @@ namespace Service.RestEndPoint
     /// when no matching route is registered.</remarks>
     internal sealed class RequestRouter : IRestApi
     {
+        private object _lock = new object();
+
         private ILogger _logger;
+
         private RoughByeHandler _roughBye = new RoughByeHandler();
+
         private readonly Dictionary<(string, string), IRestHandler> _routes = new Dictionary<(string, string), IRestHandler>();
         
-        public string MagicHeader { get; set; }
+        public string? MagicHeader { get; set; }
 
         internal RequestRouter()
         {
             _logger = LoggerFactory.Instance.CreateLogger("RequestRouter");
-            Register("POST", "/api/ping", new PingEndPoint());
+            Register("POST", "/api/ping", new PingHandler());
         }
 
         /// <summary>
@@ -48,20 +52,23 @@ namespace Service.RestEndPoint
         /// <returns>The HTTP response produced by the route handler or an error response.</returns>
         public HttpResponse Dispatch(HttpRequest request)
         {
-            if (string.IsNullOrEmpty(MagicHeader) || !request.Headers.ContainsKey(MagicHeader))
+            lock(_lock)
             {
-                _logger.Key("The request misses the magic word!").T("ID", request.ClientId).Flush();
-                return _roughBye.Handler(request);
-            }
+                if (string.IsNullOrEmpty(MagicHeader) || !request.Headers.ContainsKey(MagicHeader))
+                {
+                    _logger.Key("The request misses the magic word!").T("ID", request.ClientId ?? "").Flush();
+                    return _roughBye.Handler(request);
+                }
 
-            _routes.TryGetValue((request.Method, request.Path), out var handler);
+                _routes.TryGetValue((request.Method, request.Path), out var handler);
 
-            if (handler != null)
-            {
-                return handler.Handler(request);
+                if (handler != null)
+                {
+                    return handler.Handler(request);
+                }
+
+                return new HttpResponse { StatusCode = 404, Body = $"Cannot handle {request.Path}" };
             }
-            
-            return new HttpResponse { StatusCode = 404, Body = $"Cannot handle {request.Path}" };
         }
     }
 }

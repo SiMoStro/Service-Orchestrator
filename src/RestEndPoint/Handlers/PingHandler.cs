@@ -1,11 +1,11 @@
-﻿using Service.Rest;
-using Service.Descriptors;
+﻿using PluginApi.Rest;
+using PluginApi.Descriptors;
 
 namespace Service.RestEndPoint
 {
-    public sealed class PingEndPoint : IRestHandler
+    public sealed class PingHandler : IRestHandler
     {
-        public PingEndPoint()
+        public PingHandler()
         {
 
         }

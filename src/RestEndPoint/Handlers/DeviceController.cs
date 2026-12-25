@@ -1,6 +1,6 @@
-﻿using Service.Rest;
-using System.Text.Json;
-using Service.Descriptors;
+﻿using System.Text.Json;
+using PluginApi.Rest;
+using PluginApi.Descriptors;
 
 namespace Service.RestEndPoint
 {
